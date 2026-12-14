@@ -38,3 +38,21 @@ variable "my_ip_cidr" {
   description = "My public IP for SSH, in CIDR form (x.x.x.x/32)"
   type        = string
 }
+
+variable "ami_id" {
+  description = "AMI for web servers (cloudlab-web-ami-v2: app + Nginx + CloudWatch agent)"
+  type        = string
+  default     = "ami-0d6acef622ef6be43"
+}
+
+variable "instance_type" {
+  description = "EC2 instance type for web servers"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "instance_profile_name" {
+  description = "Existing IAM instance profile for web servers"
+  type        = string
+  default     = "cloudlab-ec2-role"
+}

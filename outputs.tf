@@ -25,3 +25,15 @@ output "web_sg_id" {
 output "db_sg_id" {
   value = aws_security_group.db.id
 }
+
+output "alb_dns_name" {
+  value = aws_lb.main.dns_name
+}
+
+output "target_group_arn" {
+  value = aws_lb_target_group.web.arn
+}
+
+output "asg_name" {
+  value = aws_autoscaling_group.web.name
+}
