@@ -51,8 +51,3 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
-variable "instance_profile_name" {
-  description = "Existing IAM instance profile for web servers"
-  type        = string
-  default     = "cloudlab-ec2-role"
-}
