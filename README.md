@@ -1,7 +1,5 @@
 # CloudLab on AWS with Terraform
 
-![Demo](docs/cloudlab_terraform_demo.gif)
-
 Infrastructure as Code for a highly available 3-tier web application on AWS. This repo rebuilds my hand-built [aws-cloud-lab](https://github.com/Abdul-Nayeemop/aws-cloud-lab) project entirely in **Terraform**: 39 resources that come up with one `terraform apply` and are removed with one `terraform destroy`.
 
 ![Console build vs Terraform build](docs/console-vs-terraform.png)
@@ -78,6 +76,9 @@ terraform apply
 # open http://<alb_dns_name>/api/visits
 terraform destroy   # at the end of every session
 ```
+
+### Demo
+![Demo](docs/cloudlab_terraform_demo.gif)
 
 Verified: `/api/visits` returns an increasing visit count from both servers (`ip-10-1-11-x` and `ip-10-1-12-x`), proving the full path browser → ALB → private EC2 → Secrets Manager → RDS.
 
