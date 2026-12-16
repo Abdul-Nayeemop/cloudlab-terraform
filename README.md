@@ -41,16 +41,28 @@ Internet ──► Internet Gateway ──► ALB (public subnets, 2 AZs)
 
 ## Files
 
+```
+cloudlab-terraform/
+├── modules/
+│   └── network/          # reusable network module
+│       ├── variables.tf  # inputs: name, VPC CIDR, AZs, subnet CIDRs
+│       ├── main.tf       # VPC, subnets, IGW, NAT gateway, route tables
+│       └── outputs.tf    # vpc_id, public/private subnet IDs, IGW ID
+├── main.tf               # calls module "network"
+├── versions.tf  providers.tf  backend.tf  variables.tf  outputs.tf
+├── security.tf  alb.tf  rds.tf  iam.tf  asg.tf  monitoring.tf
+```
+
 | File | Purpose |
 |---|---|
+| `modules/network/` | Network as a reusable module: VPC, 2 public + 2 private subnets, Internet Gateway, NAT gateway, route tables. Takes CIDRs and AZs as inputs, returns IDs as outputs |
+| `main.tf` | Calls the network module with this environment's values |
 | `versions.tf` | Terraform version and providers (`aws`, `random`) |
 | `backend.tf` | Remote state in S3 with encryption and state locking |
 | `providers.tf` | AWS region and `default_tags` applied to every resource |
-| `variables.tf` | Region, CIDRs, AZs, AMI, instance type, my IP for SSH |
-| `main.tf` | VPC, subnets, Internet Gateway, route tables |
+| `variables.tf` | Region, CIDRs, AZs, AMI, instance type, my IP, alert email |
 | `security.tf` | The 3 security groups and their rules |
 | `alb.tf` | Load balancer, target group, listener |
-| `nat.tf` | Elastic IP, NAT gateway, private route to the NAT |
 | `rds.tf` | DB subnet group, random password, RDS instance, Secrets Manager secret |
 | `iam.tf` | EC2 role, least-privilege secret policy, CloudWatch agent policy, instance profile |
 | `asg.tf` | Launch template with user data, Auto Scaling group |
@@ -95,6 +107,8 @@ Verified: `/api/visits` returns an increasing visit count from both servers (`ip
 - **Drift detection:** changed a security group rule in the console, and `terraform plan` showed it as `~ update in-place`; `apply` put it back to match the code.
 - **Dependencies:** implicit (one resource uses another's attribute) vs explicit `depends_on` (NAT gateway waits for the IGW; servers wait for the DB secret).
 - **Remote state:** state lives in S3 (`backend.tf`), not on my laptop. The bucket was created once with the AWS CLI (it can't be created by the project that stores its state in it). Versioning keeps every state change, encryption protects the DB password inside it, and `use_lockfile` stops two `apply` runs from corrupting it. The state file is in `.gitignore` and never committed.
+- **Modules:** moved the network into `modules/network` with its own inputs and outputs; the rest of the stack uses `module.network.vpc_id` and the subnet ID outputs. On live infrastructure this refactor would need `moved` blocks so Terraform renames state addresses instead of recreating the VPC.
+- **Import:** adopted a console-created SNS topic with an `import` block and `terraform plan -generate-config-out`, cleaned the generated code until the plan showed 0 changes, then released it with a `removed` block (`destroy = false`).
 - **Alarm testing:** after confirming the SNS email subscription, `aws cloudwatch set-alarm-state` forced the alarm to ALARM to verify the alarm → SNS → email path; both the ALARM and the OK emails arrived.
 
 ## Cost control
@@ -103,6 +117,7 @@ The ALB, NAT gateway, RDS and 2 servers cost about **$0.15/hour** together, so t
 
 ## Next steps
 
+- [x] Split the network into a reusable module
 - [x] CloudWatch alarm and SNS email alert in code
 - [x] Remote state in an encrypted S3 bucket with state locking
 - [ ] One NAT gateway per AZ for production-level availability
