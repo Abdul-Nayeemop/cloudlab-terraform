@@ -41,7 +41,7 @@ resource "aws_autoscaling_group" "web" {
   max_size         = 3
   desired_capacity = 2
 
-  vpc_zone_identifier = [aws_subnet.private_a.id, aws_subnet.private_b.id]
+  vpc_zone_identifier = module.network.private_subnet_ids
   target_group_arns   = [aws_lb_target_group.web.arn]
 
   health_check_type         = "ELB"

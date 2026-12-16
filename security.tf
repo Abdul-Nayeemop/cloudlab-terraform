@@ -2,7 +2,7 @@
 resource "aws_security_group" "alb" {
   name        = "${var.project_name}-alb-sg"
   description = "Load balancer - HTTP from internet"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = module.network.vpc_id
 
   tags = {
     Name = "${var.project_name}-alb-sg"
@@ -28,7 +28,7 @@ resource "aws_vpc_security_group_egress_rule" "alb_all_out" {
 resource "aws_security_group" "web" {
   name        = "${var.project_name}-web-sg"
   description = "Web servers - HTTP from ALB, SSH from my IP"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = module.network.vpc_id
 
   tags = {
     Name = "${var.project_name}-web-sg"
@@ -63,7 +63,7 @@ resource "aws_vpc_security_group_egress_rule" "web_all_out" {
 resource "aws_security_group" "db" {
   name        = "${var.project_name}-db-sg"
   description = "Database - PostgreSQL from web servers"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = module.network.vpc_id
 
   tags = {
     Name = "${var.project_name}-db-sg"

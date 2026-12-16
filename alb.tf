@@ -4,7 +4,7 @@ resource "aws_lb" "main" {
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
-  subnets            = [aws_subnet.public_a.id, aws_subnet.public_b.id]
+  subnets            = module.network.public_subnet_ids
 
   tags = {
     Name = "${var.project_name}-alb"
@@ -16,7 +16,7 @@ resource "aws_lb_target_group" "web" {
   name                 = "${var.project_name}-tg"
   port                 = 80
   protocol             = "HTTP"
-  vpc_id               = aws_vpc.main.id
+  vpc_id               = module.network.vpc_id
   target_type          = "instance"
   deregistration_delay = 30
 
